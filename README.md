@@ -33,7 +33,7 @@ You'll need two original ESP32 boards (not the S3 or C3, the pins are different)
 
 **1. Wire it up** using the pin table above. Power the joysticks from 3.3 V, not 5 V, or you can damage the ESP32's inputs. On the car, connect the grounds of the ESP32, the motor driver and the battery together. If your driver has jumpers on ENA and ENB, take them off.
 
-**2. Get the code.** On Windows, open **ESP-IDF PowerShell** from the Start menu (it comes with ESP-IDF) and type everything there. A normal PowerShell window usually won't find `idf.py`. On Linux or Mac, use a terminal where you've run ESP-IDF's `export.sh`.
+**2. Get the code.** Open **ESP-IDF PowerShell** from the Start menu (it comes with ESP-IDF) and type everything there. A normal PowerShell window usually won't find `idf.py`.
 
 ```
 git clone https://github.com/farhvnkhan/Tank-Drive-Mechanism-ESP32-All-Terrain-RC-Car.git
@@ -56,7 +56,7 @@ idf.py set-target esp32
 idf.py build flash
 ```
 
-The commands are the same in PowerShell, Linux and Mac. If your board isn't found, add its port, like `idf.py -p COM3 flash` on Windows. Device Manager lists it under "Ports (COM & LPT)". If Windows complains that a path is too long, move the folder to something short like `C:\rc`, delete the `build` folders and try again.
+If your board isn't found, add its port, like `idf.py -p COM3 flash`. Device Manager lists it under "Ports (COM & LPT)". If Windows complains that a path is too long, move the folder to something short like `C:\rc`, delete the `build` folders and try again.
 
 **5. Try it with the wheels off the ground.** Both sticks forward should turn both sides forward. If one side runs backwards, swap that motor's two wires.
 
