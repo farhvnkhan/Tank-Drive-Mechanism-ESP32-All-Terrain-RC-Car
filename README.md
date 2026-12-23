@@ -8,9 +8,9 @@ This is a practice project, and I'll keep improving it as I learn.
 
 ## How it works
 
-**Transmitter:** reads two analogue inputs, one per side, and turns each into a speed from -255 (full reverse) to 255 (full forward). It sends both speeds to the car every 50 ms.
+**Transmitter:** reads two analogue inputs, one per side, and turns each into a speed from -255 (full reverse) to 255 (full forward). Speeds under 25 count as stopped, so a stick that isn't perfectly centred doesn't make the motors creep. It sends both speeds to the car every 50 ms.
 
-**Receiver:** gets the two speeds and drives the motors through an H-bridge. The sign sets the direction and the size sets the PWM duty (8-bit, 1 kHz).
+**Receiver:** gets the two speeds and drives the motors through an H-bridge. The sign sets the direction and the size sets the PWM duty (8-bit, 1 kHz). If nothing arrives for half a second, the car stops.
 
 ## Pins
 
@@ -23,7 +23,19 @@ This is a practice project, and I'll keep improving it as I learn.
 
 The MAC addresses are set in the code. If you change the receiver's, change `receiverMac` in the transmitter as well.
 
-## Still to fix
+## Build it
 
-- If the signal drops, the car keeps doing the last thing it was told. It should stop.
-- There's no dead zone, so a stick that isn't perfectly centred can make the motors creep.
+Built with ESP-IDF 5.3. `transmitter` and `receiver` are separate projects, so flash each one to its own board:
+
+```
+cd receiver
+idf.py set-target esp32
+idf.py build flash
+```
+
+Lift the wheels off the ground the first time.
+
+## Still to do
+
+- Test the stop-on-signal-loss and the dead zone on the real car. So far they've only been tested in an emulator.
+- Move to the newer ADC driver. The one I'm using is deprecated.
