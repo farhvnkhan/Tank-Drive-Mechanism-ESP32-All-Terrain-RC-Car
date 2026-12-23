@@ -1,46 +1,27 @@
-# Tank-Drive-Mechanism-ESP32-All-Terrain-RC-Car
+# ESP32 tank drive RC car
 
-Code for an RC car that steers like a tank. There's no steering wheel or servo: the left and right motors run separately, so you turn by driving one side faster than the other. Run them in opposite directions and it spins on the spot.
+An RC car that steers like a tank. No servo, just a left and a right motor running at different speeds. Push the sticks in opposite directions and it spins on the spot.
 
-It uses two ESP32s, one in the remote and one in the car, talking over ESP-NOW (no router needed). Written in C with ESP-IDF.
+There's one ESP32 in the remote and one in the car, and they talk over ESP-NOW, so no router. It's written in C with ESP-IDF 5.3.
 
-This is a practice project, and I'll keep improving it as I learn.
+The code I had here before was made for my own car, and I never updated it on GitHub when I changed things on the real one. This version is cleaned up so anyone can use it. I've only run it in an emulator so far, not on a car, so keep the wheels off the ground the first time.
 
-## About this version
+## Wiring
 
-I first wrote this for my own car. The code was set up for my exact build, and I changed things along the way without updating them here, so the old upload didn't match what was on the car. This version is cleaned up for anyone who wants to use it.
+| | GPIO |
+|---|---|
+| Left stick | 34 |
+| Right stick | 35 |
+| Left motor (IN1, IN2, ENA) | 25, 27, 26 |
+| Right motor (IN3, IN4, ENB) | 14, 33, 32 |
 
-I've only tested it in an emulator so far, not on a real car. If you try it on yours, open an issue and tell me how it went.
+The sticks go on the remote and the motor driver (any H-bridge with these pins) goes on the car. Power the sticks from 3.3 V, since 5 V can kill the ESP32's inputs. The ESP32, driver and battery need a shared ground.
 
-## How it works
+These pins are for the original ESP32, not the S3 or C3.
 
-**Transmitter:** reads two analogue inputs, one per side, and turns each into a speed from -255 (full reverse) to 255 (full forward). Speeds under 25 count as stopped, so a stick that isn't perfectly centred doesn't make the motors creep. It sends both speeds to the car every 50 ms.
+## Flashing
 
-**Receiver:** gets the two speeds and drives the motors through an H-bridge. The sign sets the direction and the size sets the PWM duty (8-bit, 1 kHz). If nothing arrives for half a second, the car stops.
-
-## Pins
-
-| Board | Signal | GPIO |
-|---|---|---|
-| Transmitter | Left input | 34 |
-| Transmitter | Right input | 35 |
-| Receiver | Left motor IN1 / IN2 / ENA | 25 / 27 / 26 |
-| Receiver | Right motor IN3 / IN4 / ENB | 14 / 33 / 32 |
-
-## Use it yourself
-
-You'll need two original ESP32 boards (not the S3 or C3, the pins are different), two joysticks or potentiometers, an H-bridge motor driver, two DC motors and a battery for the motors. You also need [ESP-IDF](https://docs.espressif.com/projects/esp-idf/en/v5.3.2/esp32/get-started/) installed. I built it with 5.3.
-
-**1. Wire it up** using the pin table above. Power the joysticks from 3.3 V, not 5 V, or you can damage the ESP32's inputs. On the car, connect the grounds of the ESP32, the motor driver and the battery together. If your driver has jumpers on ENA and ENB, take them off.
-
-**2. Get the code.** Open **ESP-IDF PowerShell** from the Start menu (it comes with ESP-IDF) and type everything there. A normal PowerShell window usually won't find `idf.py`.
-
-```
-git clone https://github.com/farhvnkhan/Tank-Drive-Mechanism-ESP32-All-Terrain-RC-Car.git
-cd Tank-Drive-Mechanism-ESP32-All-Terrain-RC-Car
-```
-
-**3. Flash the car**, with its ESP32 plugged in:
+In the ESP-IDF PowerShell, with the car's board plugged in:
 
 ```
 cd receiver
@@ -48,32 +29,14 @@ idf.py set-target esp32
 idf.py build flash
 ```
 
-**4. Flash the remote.** Unplug the car's board, plug in the other ESP32, then:
+Then the same in `transmitter` with the other board.
 
-```
-cd ../transmitter
-idf.py set-target esp32
-idf.py build flash
-```
+If a motor spins the wrong way, swap its two wires. And if you build two of these, change the MAC addresses at the top of both `main.c` files, or one remote will drive both cars.
 
-If your board isn't found, add its port, like `idf.py -p COM3 flash`. Device Manager lists it under "Ports (COM & LPT)". If Windows complains that a path is too long, move the folder to something short like `C:\rc`, delete the `build` folders and try again.
+## Notes
 
-**5. Try it with the wheels off the ground.** Both sticks forward should turn both sides forward. If one side runs backwards, swap that motor's two wires.
+The remote sends both speeds (-255 to 255) every 50 ms. If the car hears nothing for half a second, it stops. Small stick movements are ignored because cheap joysticks never sit exactly in the middle.
 
-### Things you may want to change
+It still uses the old ADC driver, which is deprecated. I'll get to that.
 
-| What | Where |
-|---|---|
-| Motor pins | The `#define` lines at the top of `receiver/main/main.c` |
-| How long the car waits before stopping | `SIGNAL_TIMEOUT_MS` in the same file |
-| Dead zone | `DEAD_ZONE` in `transmitter/main/main.c` |
-| MAC addresses | `myMac` in both files. `receiverMac` in the transmitter has to match the car's `myMac` |
-
-Change the MAC addresses if two of these cars will be running near each other, otherwise both will listen to the same remote.
-
-If nothing moves, run `idf.py monitor` in the folder of the board you have plugged in. Start-up errors show up there.
-
-## Still to do
-
-- Test this version on a real car, mainly the stop on signal loss and the dead zone.
-- Move to the newer ADC driver. The one I'm using is deprecated.
+This is a practice project, so expect changes.
